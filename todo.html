@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: rgb(73, 61, 46);
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #b6c2c2;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(116, 110, 110, 0.2);
+            max-width: 1000px;
+            margin: auto;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-row input,
+        .form-row select,
+        .form-row button {
+            flex: 1 1 180px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .form-row button {
+            background-color: #515550;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .form-row button:hover {
+            background-color: #6d7068;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            background-color: rgba(125, 144, 146, 0.871);
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddddddf6;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .actions button {
+            margin: 0 2px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background-color: cadetblue;
+        }
+        
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+
+            .form-row input,
+            .form-row select,
+            .form-row button {
+                width: 100%;
+            }
+
+            th, td {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            th, td {
+                padding: 8px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Todo List</h1>
+        <div class="form-row">
+            <input type="text" id="taskName" placeholder="Task Name" />
+            <select id="priority">
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+            <input type="date" id="startDate" />
+            <input type="date" id="dueDate" />
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Task Name</th>
+                    <th>Start Date</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="taskTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function addTask() {
+            const taskName = document.getElementById('taskName').value.trim();
+            const priority = document.getElementById('priority').value;
+            const startDate = document.getElementById('startDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            if (!taskName || !startDate || !dueDate) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            const tableBody = document.getElementById('taskTableBody');
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td><span>${taskName}</span></td>
+                <td><input type="date" value="${startDate}" disabled></td>
+                <td><input type="date" value="${dueDate}" disabled></td>
+                <td>
+                    <select disabled>
+                        <option value="High" ${priority === 'High' ? 'selected' : ''}>High</option>
+                        <option value="Medium" ${priority === 'Medium' ? 'selected' : ''}>Medium</option>
+                        <option value="Low" ${priority === 'Low' ? 'selected' : ''}>Low</option>
+                    </select>
+                </td>
+                <td>
+                    <select disabled>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </td>
+                <td class="actions">
+                    <button onclick="enableEdit(this)">Edit</button>
+                    <button onclick="deleteRow(this)">Delete</button>
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+
+            document.getElementById('taskName').value = '';
+            document.getElementById('priority').value = 'Medium';
+            document.getElementById('startDate').value = '';
+            document.getElementById('dueDate').value = '';
+        }
+
+        function deleteRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.remove();
+        }
+
+        function enableEdit(btn) {
+            const row = btn.parentNode.parentNode;
+            const span = row.querySelector('td span');
+            const startInput = row.cells[1].querySelector('input');
+            const dueInput = row.cells[2].querySelector('input');
+            const selects = row.querySelectorAll('td select');
+
+            if (btn.textContent === 'Edit') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = span.textContent;
+                span.replaceWith(input);
+
+                startInput.disabled = false;
+                dueInput.disabled = false;
+                selects.forEach(select => select.disabled = false);
+                btn.textContent = 'Save';
+            } else {
+                const input = row.querySelector('td input[type="text"]');
+                const newSpan = document.createElement('span');
+                newSpan.textContent = input.value;
+                input.replaceWith(newSpan);
+
+                startInput.disabled = true;
+                dueInput.disabled = true;
+                selects.forEach(select => select.disabled = true);
+                btn.textContent = 'Edit';
+            }
+        }
+    </script>
+</body>
+</html>
